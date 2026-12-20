@@ -22,6 +22,7 @@ This is an **educational tool** only. It is not medical advice, not a diagnostic
 - Traveling white impulse moves down the conduction pathways with the cycle
 - **EKG scrub**: drag or scroll the 12-lead to move in time (auto-pauses)
 - **Upload EKG**: PNG/JPG strip → extracted tracing drives the heart
-- **Playback**: play/pause, reset (`Space` / `R`)
+- **Playback**: play/pause (`Space`) · scrub strip (`←`/`→`, `Shift` for ¼ strip) · rate ±5 bpm (`↑`/`↓`, `Shift` for ±10)
+- **Camera**: reset view (`R`) · **Panel**: show/hide (`P`)
 - **Heart**: toggle translucent heart shell
 - Hover pathways for labels
