@@ -4607,6 +4607,9 @@ function main() {
   resizeAfterLayout();
 
   window.addEventListener("keydown", (e) => {
+    // Leave browser/OS shortcuts alone (Ctrl/Cmd+R reload, Ctrl+F find,
+    // Ctrl+P print, Ctrl+L address bar, Alt+arrows, ...).
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
     if (
       t instanceof HTMLElement &&
