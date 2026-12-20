@@ -1,6 +1,7 @@
 import type { SegmentId } from "./findings";
 import type { CycleMark, LeadId, WaveSample } from "./ekgWaveforms";
 import { CYCLE_MARKS, LEADS } from "./ekgWaveforms";
+import { detectRPeaksPanTompkins } from "./rPeak";
 
 /** How the uploaded recording should be shown */
 export type UploadLayout = "full12" | "limb6" | "precordial6" | "telemetry" | "rhythm" | "partial";
@@ -221,7 +222,7 @@ function finalizeUpload(opts: {
 
   // Rate from the longest continuous strip when available
   const rateSeries = rhythmSignal ?? signal;
-  const rPeaks = detectRPeaks(rateSeries);
+  const rPeaks = detectRPeaks(rateSeries, opts.sampleRateHz);
   let durationSec = 5;
   if (opts.sampleRateHz && opts.sampleRateHz > 10) {
     durationSec = Math.max(0.8, Math.min(30, signalLen / opts.sampleRateHz));
@@ -1477,7 +1478,15 @@ function normalizeSignalRobust(smooth: Float32Array): Float32Array {
   return out;
 }
 
-function detectRPeaks(signal: Float32Array): number[] {
+function detectRPeaks(signal: Float32Array, sampleRateHz?: number): number[] {
+  // Pan–Tompkins adaptive detection (see rPeak.ts); the fixed-threshold
+  // detector below remains as a fallback for degenerate strips where the
+  // adaptive thresholds never arm (e.g. a single visible beat).
+  const peaks = detectRPeaksPanTompkins(signal, { sampleRateHz });
+  return peaks.length >= 2 ? peaks : detectRPeaksFixedThreshold(signal);
+}
+
+function detectRPeaksFixedThreshold(signal: Float32Array): number[] {
   const n = signal.length;
   const peaks: number[] = [];
   const minDist = Math.max(8, Math.floor(n / 40));
